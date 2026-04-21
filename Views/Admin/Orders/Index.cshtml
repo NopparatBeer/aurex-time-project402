@@ -1,0 +1,322 @@
+@model List<_66050180NopparatSawatuea.Models.db.Order>
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "Orders";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .table thead {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .search-box {
+        max-width: 260px;
+        border-radius: 8px;
+    }
+
+    .search-box:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 .15rem rgba(212, 175, 55, .25);
+    }
+
+    /* STATUS */
+
+    .badge-status {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .status-pending {
+        background: #ffc107;
+        color: black;
+    }
+
+    .status-paid {
+        background: #198754;
+        color: white;
+    }
+
+    .status-shipped {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .status-cancelled {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* BUTTON */
+
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-view {
+        background: #111;
+        color: #d4af37;
+        border: 1px solid #d4af37;
+    }
+
+    .btn-view:hover {
+        background: #d4af37;
+        color: #111;
+    }
+</style>
+
+
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="page-title">Order Management</h2>
+
+    </div>
+
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-3">
+
+                    <input type="text" id="searchInput" class="form-control search-box" placeholder="Search order...">
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <select id="statusFilter" class="form-control search-box">
+
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Cancelled">Cancelled</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th width="130">Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="orderTable">
+
+                    @foreach (var o in Model)
+                    {
+
+                        <tr>
+
+                            <td>#@o.OrderId</td>
+
+                            <td><b>@o.CustomerName</b></td>
+
+                            <td>@o.Phone</td>
+
+                            <td data-total="@o.Total">฿@o.Total</td>
+
+                            <td data-status="@o.Status">
+
+                                @if (o.Status == "Pending")
+                                {
+                                    <span class="badge-status status-pending">Pending</span>
+                                }
+                                else if (o.Status == "Paid")
+                                {
+                                    <span class="badge-status status-paid">Paid</span>
+                                }
+                                else if (o.Status == "Shipped")
+                                {
+                                    <span class="badge-status status-shipped">Shipped</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-status status-cancelled">@o.Status</span>
+                                }
+
+                            </td>
+
+                            <td>@o.CreatedAt.ToString("dd MMM yyyy")</td>
+
+                            <td>
+
+                                <a href="/Admin/OrderDetail/@o.OrderId" class="btn-action btn-view">
+
+                                    View Detail
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+
+            <div class="d-flex justify-content-center mt-3">
+
+                <button class="btn btn-dark me-2" id="prevPage">Prev</button>
+
+                <span id="pageInfo"></span>
+
+                <button class="btn btn-dark ms-2" id="nextPage">Next</button>
+
+            </div>
+
+
+        </div>
+    </div>
+
+</div>
+
+
+
+<script>
+
+    let rows = Array.from(document.querySelectorAll("#orderTable tr"))
+
+    let currentPage = 1
+
+    let rowsPerPage = 6
+
+
+
+    function renderTable() {
+
+        let search = document.getElementById("searchInput").value.toLowerCase()
+
+        let status = document.getElementById("statusFilter").value
+
+
+        let filtered = rows.filter(r => {
+
+            let text = r.innerText.toLowerCase()
+
+            let rowStatus = r.children[4].dataset.status
+
+            return text.includes(search) &&
+                (status == "" || rowStatus == status)
+
+        })
+
+
+        let start = (currentPage - 1) * rowsPerPage
+
+        let end = start + rowsPerPage
+
+        let paginated = filtered.slice(start, end)
+
+
+        document.querySelector("#orderTable").innerHTML = ""
+
+        paginated.forEach(r => {
+
+            document.querySelector("#orderTable").appendChild(r)
+
+        })
+
+
+        let totalPage = Math.ceil(filtered.length / rowsPerPage)
+
+        if (currentPage > totalPage) currentPage = totalPage || 1
+
+        document.getElementById("pageInfo").innerText =
+            "Page " + currentPage + " / " + totalPage
+
+    }
+
+
+
+    document.getElementById("searchInput").addEventListener("keyup", () => {
+
+        currentPage = 1
+
+        renderTable()
+
+    })
+
+
+    document.getElementById("statusFilter").addEventListener("change", () => {
+
+        currentPage = 1
+
+        renderTable()
+
+    })
+
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+
+        currentPage++
+
+        renderTable()
+
+    })
+
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+
+        if (currentPage > 1) currentPage--
+
+        renderTable()
+
+    })
+
+
+    renderTable()
+
+</script>

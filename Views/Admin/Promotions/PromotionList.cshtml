@@ -1,0 +1,188 @@
+@model List<_66050180NopparatSawatuea.Models.db.Promotion>
+
+@{
+    Layout = "_Testlayout";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .table thead {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+
+    .btn-add {
+        background: #111;
+        color: #d4af37;
+        border-radius: 8px;
+        padding: 6px 16px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-add:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-edit {
+        background: #111;
+        color: #d4af37;
+        padding: 5px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: 0.2s;
+        border: 1px solid #d4af37;
+    }
+
+    .btn-edit:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+        padding: 5px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+        background: #b02a37;
+        color: white;
+    }
+
+    .status-active {
+        background: #198754;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .status-expired {
+        background: #6c757d;
+        color: white;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between mb-4">
+
+        <h2 class="page-title">Promotion Management</h2>
+
+        <a href="/Admin/AddPromotion" class="btn-add">
+            Add Promotion
+        </a>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Discount</th>
+                        <th>Code</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th width="180">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var p in Model)
+                    {
+
+                        var status = p.EndDate < DateTime.Now ? "Expired" : "Active";
+
+                        <tr>
+
+                            <td><b>@p.PromotionName</b></td>
+
+                            <td>@p.PromotionType</td>
+
+                            <td>
+
+                                @if (p.DiscountType == "percent")
+                                {
+                                    @p.DiscountValue <text>%</text>
+                                }
+                                else
+                                {
+                                    <text>฿@p.DiscountValue</text>
+                                }
+
+                            </td>
+
+                            <td>@p.PromoCode</td>
+
+                            <td>
+
+                                @if (status == "Active")
+                                {
+                                    <span class="status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-expired">Expired</span>
+                                }
+
+                            </td>
+
+                            <td>@p.StartDate.ToShortDateString()</td>
+
+                            <td>@p.EndDate.ToShortDateString()</td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="/Admin/EditPromotion/@p.PromotionId" class="btn-edit">
+                                        Edit
+                                    </a>
+
+                                    <a href="/Admin/DeletePromotion/@p.PromotionId" class="btn-delete"
+                                           onclick="return confirm('Delete promotion?')">
+                                        Delete
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,277 @@
+﻿@{
+    Layout = "_UserLayout";
+    var products = ViewBag.Products as List<_66050180NopparatSawatuea.Models.db.Product>;
+    var categories = ViewBag.Categories as List<_66050180NopparatSawatuea.Models.db.Category>;
+}
+
+<style>
+    body {
+        background: #0b0b0b;
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* HERO */
+
+    .hero {
+        height: 85vh;
+        background-image: url('/images/banner/luxury-watch.jpg');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 64px;
+        letter-spacing: 3px;
+        color: #d4af37;
+    }
+
+    .hero p {
+        font-size: 18px;
+        color: #ddd;
+        margin-top: 10px;
+    }
+
+    .hero-btn {
+        margin-top: 25px;
+        padding: 12px 28px;
+        border: 1px solid #d4af37;
+        color: #d4af37;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .hero-btn:hover {
+        background: #d4af37;
+        color: black;
+    }
+
+    /* SECTION */
+
+    .section-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 36px;
+        color: #d4af37;
+        text-align: center;
+        margin-top: 80px;
+        margin-bottom: 40px;
+    }
+
+    /* PRODUCT */
+
+    .product-card {
+        background: #111;
+        border: none;
+        transition: 0.35s;
+        overflow: hidden;
+    }
+
+    .product-card img {
+        height: 260px;
+        object-fit: cover;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .product-card h6 {
+        font-weight: 500;
+        color: white;
+        margin-top: 5px;
+    }
+
+    .product-card p {
+        color: #bbb !important;
+    }
+
+    .product-card .price {
+        color: #d4af37;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .product-btn {
+        border: 1px solid #d4af37;
+        color: #d4af37;
+        transition: 0.3s;
+    }
+
+    .product-btn:hover {
+        background: #d4af37;
+        color: black;
+    }
+
+    /* CATEGORY SECTION */
+
+    .category-section {
+        margin-top: 90px;
+        padding: 60px 0;
+    }
+
+    .category-card {
+        position: relative;
+        height: 260px;
+        border-radius: 6px;
+        overflow: hidden;
+        cursor: pointer;
+    }
+
+    .category-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: .4s;
+    }
+
+    .category-card:hover img {
+        transform: scale(1.1);
+    }
+
+    .category-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, .55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .category-overlay h3 {
+        font-family: 'Playfair Display', serif;
+        color: #d4af37;
+        letter-spacing: 2px;
+        font-size: 28px;
+    }
+</style>
+
+
+<!-- HERO -->
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <h1>AUREX TIME</h1>
+
+        <p>Luxury Watches Collection</p>
+
+        <a asp-controller="Product" asp-action="Index" class="hero-btn">
+
+            Explore Collection
+
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<div class="container">
+
+    <h2 class="section-title">Featured Watches</h2>
+
+    <div class="row">
+
+        @foreach (var p in products)
+        {
+
+            <div class="col-lg-3 col-md-4 col-6 mb-4">
+
+                <div class="card product-card">
+
+                    <img src="/images/products/@p.Image" class="card-img-top">
+
+                    <div class="card-body">
+
+                        <h6>@p.ProductName</h6>
+
+                        <p class="text-muted">@p.Brand</p>
+
+                        <div class="price">@p.Price ฿</div>
+
+                        <a asp-controller="Product" asp-action="Detail" asp-route-id="@p.ProductId"
+                               class="btn product-btn w-100">
+
+                            View
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        }
+
+    </div>
+
+</div>
+
+<!-- CATEGORY SECTION -->
+
+<div id="category-section" class="category-section">
+
+    <div class="container">
+
+        <h2 class="section-title">Browse Categories</h2>
+
+        <div class="row">
+
+            @foreach (var c in categories)
+            {
+
+                <div class="col-lg-3 col-md-6 mb-4">
+
+                    <a asp-controller="Product" asp-action="Category" asp-route-id="@c.CategoryId">
+
+                        <div class="category-card">
+
+                            <img src="/images/categories/@c.ImageUrl">
+
+                            <div class="category-overlay">
+
+                                <h3>@c.CategoryName</h3>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</div>

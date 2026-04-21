@@ -1,0 +1,249 @@
+@* @model List<_66050180NopparatSawatuea.Models.db.User>
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "User List";
+}
+
+<style>
+    :root {
+        --gold: #d4af37;
+        --gold-soft: #f4e7b2;
+    }
+
+    /* page title */
+
+    .page-title {
+        font-weight: 700;
+    }
+
+    /* card */
+
+    .user-card {
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    /* table */
+
+    .user-table {
+        background: white;
+    }
+
+    .user-table thead {
+        background: #111;
+        color: var(--gold-soft);
+    }
+
+    .user-table tbody tr {
+        transition: 0.15s;
+    }
+
+    .user-table tbody tr:hover {
+        background: #f8f8f8;
+    }
+
+    /* role badge */
+
+    .role-badge {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    /* action buttons */
+
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: 0.15s;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-1px);
+    }
+
+    /* header button */
+
+    .add-btn {
+        border-radius: 10px;
+    }
+
+    /* footer */
+
+    .table-footer {
+        background: #fafafa;
+    }
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="page-title mb-1">User Management</h2>
+
+            <p class="text-muted mb-0">
+                Manage system users and permissions
+            </p>
+
+        </div>
+
+        <a href="/Admin/AddUser" class="btn btn-dark add-btn shadow-sm">
+
+            Add User
+
+        </a>
+
+    </div>
+
+
+
+    <!-- TABLE CARD -->
+
+    <div class="card shadow-sm border-0 user-card">
+
+        <div class="card-body p-0">
+
+            <table class="table table-hover mb-0 user-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Password</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th width="160">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var u in Model)
+                        {
+
+                            <tr>
+
+                                <td class="fw-semibold">@u.UserId</td>
+
+                                <td>@u.Name</td>
+
+                                <td>@u.Surname</td>
+
+                                <td class="text-muted">@u.Email</td>
+
+                                <td>@u.Username</td>
+
+                                <td class="text-muted">••••••••</td>
+
+                                <td>@u.Address</td>
+
+                                <td>@u.Phone</td>
+
+                                <td>
+
+                                    @if (u.Role == "admin")
+                                    {
+                                        <span class="badge bg-danger role-badge">
+                                            Admin
+                                        </span>
+                                    }
+                                    else if (u.Role == "staff")
+                                    {
+                                        <span class="badge bg-warning text-dark role-badge">
+                                            Staff
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary role-badge">
+                                            User
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+
+                                    <a class="btn btn-warning btn-sm btn-action" href="/User/EditUser/@u.UserId">
+
+                                        Edit
+
+                                    </a>
+
+                                    <a class="btn btn-danger btn-sm btn-action" href="/User/DeleteUser/@u.UserId">
+
+                                        Delete
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        }
+                    }
+                    else
+                    {
+
+                        <tr>
+
+                            <td colspan="10" class="text-center text-muted py-4">
+
+                                No users found
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+
+
+                <tfoot>
+
+                    <tr class="table-footer">
+
+                        <th colspan="10" class="text-center fw-semibold">
+
+                            @if (Model != null)
+                            {
+                                <text>Total @Model.Count Users</text>
+                            }
+                            else
+                            {
+                                <text>Total 0 Users</text>
+                            }
+
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div> *@

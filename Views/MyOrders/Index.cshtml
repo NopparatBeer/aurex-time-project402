@@ -1,0 +1,137 @@
+@model List<_66050180NopparatSawatuea.Models.db.Order>
+
+@{
+    Layout = "_UserLayout";
+}
+
+<style>
+    body {
+        background: #0c0c0c;
+        color: white;
+    }
+
+    .luxury-title {
+        color: #d4af37;
+        font-weight: 600;
+    }
+
+    .order-card {
+        background: #111;
+        border: 1px solid #d4af37;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .order-number {
+        font-weight: 600;
+        color: #d4af37;
+    }
+
+    .btn-luxury {
+        background: #d4af37;
+        color: black;
+        border: none;
+    }
+
+    .btn-luxury:hover {
+        background: #b8962e;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pending {
+        background: #ffc107;
+        color: black;
+    }
+
+    .paid {
+        background: #198754;
+    }
+
+    .shipped {
+        background: #0d6efd;
+    }
+
+    .cancel {
+        background: #dc3545;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <h2 class="luxury-title mb-4">My Orders</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-dark">
+            You have no orders yet.
+        </div>
+    }
+
+    @foreach (var order in Model)
+    {
+        <div class="order-card">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-3">
+
+                    <div class="order-number">
+                        Order #@order.OrderId
+                    </div>
+
+                    <small>@order.CreatedAt</small>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <strong>Total</strong>
+
+                    <div>$@order.Total</div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    @if (order.Status == "Pending")
+                    {
+                        <span class="status-badge pending">Pending</span>
+                    }
+                    else if (order.Status == "Paid")
+                    {
+                        <span class="status-badge paid">Paid</span>
+                    }
+                    else if (order.Status == "Shipped")
+                    {
+                        <span class="status-badge shipped">Shipped</span>
+                    }
+                    else if (order.Status == "Cancelled")
+                    {
+                        <span class="status-badge cancel">Cancelled</span>
+                    }
+
+                </div>
+
+                <div class="col-md-3 text-end">
+
+                    <a href="/MyOrders/Detail/@order.OrderId" class="btn btn-luxury">
+
+                        View Details
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>

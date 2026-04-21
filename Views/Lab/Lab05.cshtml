@@ -1,0 +1,51 @@
+@model _66050180NopparatSawatuea.ViewModels.LabUserViewModels 
+@* @model IEnumerable<_66050180NopparatSawatuea.ViewModels.LabUserViewModels> *@
+
+<h1>Lab5</h1>
+<div>
+    @* @ @Model.UserId
+    @Model.Name
+    @Model.Lastname
+    @Model.Email
+    @Model.Phone *@
+    @* <table class="table table-bordered">
+    <thead>
+    <tr>
+        <th>
+        UserId
+        </th>
+        <th>
+        Name
+        </th>
+        <th>
+        Lastname
+        </th>
+    </tr>
+    </thead>
+    <tbody>
+            @foreach(var item in Model )
+       {
+         <tr>
+            <td>
+                @item.UserId
+            </td>
+            <td>
+                @item.Name
+            </td>
+            <td>
+                @item.LastName
+            </td>
+        </tr>
+       }
+    </tbody>
+    </table> *@
+    <form asp-controller="Account" asp-action="Lab05">
+        UserId<input type="text" asp-for="UserId" class="form-control"/>
+        Name<input type="text" asp-for="Name" class="form-control"/>
+        Lastname<input type="text" asp-for="LastName" class="form-control"/>
+        <button class="btn btn-success">Submit</button>
+    </form>
+    @ViewBag.UserId
+    @ViewBag.Name
+    @ViewBag.LastName
+</div> 

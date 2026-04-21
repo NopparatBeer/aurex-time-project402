@@ -1,0 +1,479 @@
+@model List<_66050180NopparatSawatuea.Models.db.Cart>
+
+@{
+Layout="_UserLayout";
+}
+
+<style>
+
+body{
+background:#0b0b0b;
+color:white;
+font-family:'Montserrat',sans-serif;
+}
+
+.cart-title{
+font-family:'Playfair Display',serif;
+font-size:36px;
+color:#d4af37;
+margin-bottom:40px;
+letter-spacing:2px;
+animation:fadeIn 1s ease;
+}
+
+@@keyframes fadeIn{
+from{opacity:0;transform:translateY(-10px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+.cart-table{
+background:#111;
+border-radius:6px;
+overflow:hidden;
+}
+
+.cart-table th{
+background:#0f0f0f;
+color:#d4af37;
+border:none;
+}
+
+.cart-table td{
+border-color:#222;
+}
+
+.cart-img{
+width:70px;
+height:70px;
+object-fit:cover;
+border-radius:4px;
+}
+
+.qty-box{
+display:flex;
+gap:8px;
+align-items:center;
+}
+
+.qty-btn{
+border:1px solid #d4af37;
+color:#d4af37;
+background:transparent;
+padding:3px 12px;
+text-decoration:none;
+}
+
+.qty-btn:hover{
+background:#d4af37;
+color:black;
+}
+
+.qty-num{
+min-width:20px;
+text-align:center;
+}
+
+.remove-btn{
+color:#ff4d4d;
+}
+
+.lux-btn{
+border:1px solid #d4af37;
+color:#d4af37;
+background:transparent;
+}
+
+.lux-btn:hover{
+background:#d4af37;
+color:black;
+}
+
+.cart-summary{
+background:#111;
+padding:25px;
+border-radius:6px;
+border:1px solid #222;
+}
+
+.summary-title{
+font-family:'Playfair Display',serif;
+color:#d4af37;
+}
+
+.promo-input{
+background:#0f0f0f;
+border:1px solid #333;
+color:white;
+}
+
+.checkout-btn{
+background:#d4af37;
+border:none;
+color:black;
+font-weight:600;
+}
+
+.promo-alert{
+color:#d4af37;
+font-size:13px;
+}
+
+.promo-success{
+background:#1a1a1a;
+border:1px solid #d4af37;
+padding:10px;
+margin-bottom:10px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.remove-coupon{
+color:#ff4d4d;
+border:none;
+background:none;
+font-size:16px;
+cursor:pointer;
+}
+
+.coupon-btn{
+background:#0f0f0f;
+border:1px solid #d4af37;
+color:#d4af37;
+padding:4px 10px;
+font-size:13px;
+cursor:pointer;
+}
+
+.coupon-btn:hover{
+background:#d4af37;
+color:black;
+}
+
+.progress-box{
+background:#0f0f0f;
+border-radius:20px;
+height:10px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.progress-bar{
+background:#d4af37;
+height:100%;
+}
+
+.available-text{
+color:white;
+font-size:13px;
+}
+
+</style>
+
+
+<div class="container mt-5">
+
+<h2 class="cart-title">🛒 SHOPPING CART</h2>
+
+<div class="row">
+
+<div class="col-lg-8">
+
+<table class="table cart-table text-white">
+
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Total</th>
+<th></th>
+</tr>
+</thead>
+
+<tbody>
+
+@{
+decimal subtotal=0;
+}
+
+@foreach(var item in Model)
+{
+
+decimal itemTotal=item.Product.Price*item.Quantity;
+subtotal+=itemTotal;
+
+<tr>
+
+<td>
+
+<div class="d-flex align-items-center gap-3">
+
+<img src="/images/products/@item.Product.Image" class="cart-img"
+onerror="this.src='/images/products/no-image.png'">
+
+<div>
+
+<div>@item.Product.ProductName</div>
+<small class="text-muted">@item.Product.Brand</small>
+
+</div>
+
+</div>
+
+</td>
+
+<td>$@item.Product.Price</td>
+
+<td>
+
+<div class="qty-box">
+
+<a href="/Cart/Decrease/@item.CartId" class="qty-btn">-</a>
+
+<span class="qty-num">@item.Quantity</span>
+
+<a href="/Cart/Increase/@item.CartId" class="qty-btn">+</a>
+
+</div>
+
+</td>
+
+<td>$@itemTotal</td>
+
+<td>
+
+<a href="/Cart/Remove/@item.CartId" class="remove-btn">
+Remove
+</a>
+
+</td>
+
+</tr>
+
+}
+
+</tbody>
+
+</table>
+
+<a href="/Product" class="btn lux-btn mt-3">
+Continue Shopping
+</a>
+
+</div>
+
+
+<div class="col-lg-4">
+
+<div class="cart-summary">
+
+<h5 class="summary-title">Cart Summary</h5>
+
+@{
+
+var activeCoupon=Context.Session.GetString("ActiveCoupon");
+
+/* Coupon */
+
+decimal couponDiscount=0;
+
+if(activeCoupon=="CSI")
+couponDiscount=subtotal*0.05m;
+
+if(activeCoupon=="NEW300")
+couponDiscount=300;
+
+if(activeCoupon=="NEW500")
+couponDiscount=500;
+
+
+/* Auto Promotion (Dynamic) */
+
+decimal promoDiscount=0;
+int totalQty=Model.Sum(x=>x.Quantity);
+
+var promotions = ViewBag.Promotions as List<_66050180NopparatSawatuea.Models.db.Promotion>;
+
+if(promotions!=null && promotions.Count>0)
+{
+foreach(var promo in promotions)
+{
+
+decimal currentDiscount=0;
+
+if(promo.MinPurchase!=null && subtotal>=promo.MinPurchase)
+{
+if(promo.DiscountType=="amount")
+currentDiscount=promo.DiscountValue??0;
+
+if(promo.DiscountType=="percent")
+currentDiscount=subtotal*((promo.DiscountValue??0)/100);
+}
+
+if(promo.PromotionType=="quantity" && totalQty>=2)
+{
+if(promo.DiscountType=="percent")
+currentDiscount=subtotal*((promo.DiscountValue??0)/100);
+
+if(promo.DiscountType=="amount")
+currentDiscount=promo.DiscountValue??0;
+}
+
+if(currentDiscount>promoDiscount)
+promoDiscount=currentDiscount;
+
+}
+}
+else
+{
+
+/* fallback rules */
+
+if(subtotal>=10000)
+promoDiscount=1000;
+else if(subtotal>=5000)
+promoDiscount=500;
+
+if(totalQty>=2)
+{
+decimal twoItem=subtotal*0.10m;
+if(twoItem>promoDiscount)
+promoDiscount=twoItem;
+}
+
+}
+
+
+/* TOTAL */
+
+decimal totalDiscount=promoDiscount+couponDiscount;
+
+decimal total=subtotal-totalDiscount;
+
+
+/* Progress */
+
+decimal need5000=0;
+decimal need10000=0;
+
+if(subtotal<5000)
+need5000=5000-subtotal;
+
+if(subtotal>=5000 && subtotal<10000)
+need10000=10000-subtotal;
+
+decimal progress=subtotal<5000
+?(subtotal/5000)*100
+:(subtotal/10000)*100;
+
+if(progress>100)progress=100;
+
+}
+
+@if(activeCoupon!=null)
+{
+<div class="promo-success">
+
+<span>ใช้คูปอง @activeCoupon แล้ว</span>
+
+<form method="post" action="/Cart/RemoveCoupon">
+<button class="remove-coupon">✕</button>
+</form>
+
+</div>
+}
+
+<p>Subtotal : $@subtotal</p>
+
+@if(promoDiscount>0)
+{
+<p>Discount : $@promoDiscount</p>
+}
+
+@if(couponDiscount>0)
+{
+<p>Coupon Discount : $@couponDiscount</p>
+}
+
+<hr>
+
+<h4>Total : $@total</h4>
+
+@if(subtotal<5000)
+{
+<div class="promo-alert">
+ซื้อเพิ่มอีก $@need5000 เพื่อรับส่วนลด 500 บาท
+</div>
+}
+
+@if(subtotal>=5000 && subtotal<10000)
+{
+<div class="promo-alert">
+ซื้อเพิ่มอีก $@need10000 เพื่อรับส่วนลด 1000 บาท
+</div>
+}
+
+<div class="progress-box">
+<div class="progress-bar" style="width:@progress%"></div>
+</div>
+
+
+<form method="post" action="/Cart/ApplyPromo" class="mt-4">
+
+<label class="mb-2">Promo Code</label>
+
+<input type="text" name="code" class="form-control promo-input mb-2">
+
+<button class="btn lux-btn w-100">
+Apply Code
+</button>
+
+</form>
+
+
+<div class="promo-list mt-4">
+
+<small class="available-text">Available Codes :</small>
+
+<div class="mt-2 d-flex flex-wrap gap-2">
+
+@if(activeCoupon!="CSI")
+{
+<form method="post" action="/Cart/ApplyPromo">
+<input type="hidden" name="code" value="CSI"/>
+<button class="coupon-btn">CSI</button>
+</form>
+}
+
+@if(activeCoupon!="NEW300")
+{
+<form method="post" action="/Cart/ApplyPromo">
+<input type="hidden" name="code" value="NEW300"/>
+<button class="coupon-btn">NEW300</button>
+</form>
+}
+
+@if(activeCoupon!="NEW500")
+{
+<form method="post" action="/Cart/ApplyPromo">
+<input type="hidden" name="code" value="NEW500"/>
+<button class="coupon-btn">NEW500</button>
+</form>
+}
+
+</div>
+
+</div>
+
+<a href="/Checkout" class="btn checkout-btn w-100 mt-4">
+Proceed to Checkout
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>

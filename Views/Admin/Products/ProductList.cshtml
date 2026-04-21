@@ -1,0 +1,398 @@
+@model List<_66050180NopparatSawatuea.Models.db.Product>
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "Products";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .table thead {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .product-img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #eee;
+    }
+
+    .search-box {
+        max-width: 260px;
+        border-radius: 8px;
+    }
+
+    .search-box:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 0.15rem rgba(212, 175, 55, .25);
+    }
+
+    /* buttons */
+
+    .btn-add {
+        background: #111;
+        color: #d4af37;
+        border-radius: 8px;
+        padding: 6px 16px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-add:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-edit {
+        background: #111;
+        color: #d4af37;
+        border: 1px solid #d4af37;
+    }
+
+    .btn-edit:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #b02a37;
+        color: white;
+    }
+
+    /* status */
+
+    .badge-status {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .status-active {
+        background: #198754;
+        color: white;
+    }
+
+    .status-hide {
+        background: #6c757d;
+        color: white;
+    }
+
+    .low-stock {
+        color: #dc3545;
+        font-weight: 600;
+    }
+</style>
+
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="page-title">Product Management</h2>
+
+        <a href="/Admin/AddProduct" class="btn btn-add">
+            Add Product
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-3">
+                    <input type="text" id="searchInput" class="form-control search-box" placeholder="Search product...">
+                </div>
+
+                <div class="col-md-3">
+
+                    <select id="categoryFilter" class="form-control search-box">
+
+                        <option value="">All Categories</option>
+
+                        @foreach (var c in ViewBag.Categories)
+                        {
+                            <option value="@c.CategoryName">@c.CategoryName</option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <select id="sortFilter" class="form-control search-box">
+
+                        <option value="">Sort</option>
+
+                        <option value="priceLow">Price Low → High</option>
+
+                        <option value="priceHigh">Price High → Low</option>
+
+                        <option value="stockLow">Stock Low → High</option>
+
+                        <option value="stockHigh">Stock High → Low</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <table class="table table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th width="180">Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="productTable">
+
+                    @foreach (var p in Model)
+                    {
+
+                        <tr>
+
+                            <td>
+                                <img src="/images/products/@p.Image" class="product-img">
+                            </td>
+
+                            <td>
+                                <b>@p.ProductName</b>
+                            </td>
+
+                            <td>
+                                @p.Category?.CategoryName
+                            </td>
+
+                            <td>@p.Brand</td>
+
+                            <td data-price="@p.Price">
+                                ฿@p.Price
+                            </td>
+
+                            <td data-stock="@p.StockQty">
+
+                                @if (p.StockQty <= 2)
+                                {
+                                    <span class="low-stock">
+                                        Low (@p.StockQty)
+                                    </span>
+                                }
+                                else
+                                {
+                                    @p.StockQty
+                                }
+
+                            </td>
+
+                            <td>
+
+                                @if (p.Status == "Active")
+                                {
+                                    <span class="badge-status status-active">
+                                        Active
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-status status-hide">
+                                        @p.Status
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2">
+
+                                    <a href="/Admin/EditProduct/@p.ProductId" class="btn-action btn-edit">
+                                        Edit
+                                    </a>
+
+                                    <a href="/Admin/DeleteProduct/@p.ProductId" class="btn-action btn-delete"
+                                           onclick="return confirm('Delete this product?')">
+
+                                        Delete
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+            </table>
+
+
+            <div class="d-flex justify-content-center mt-3">
+
+                <button class="btn btn-dark me-2" id="prevPage">Prev</button>
+
+                <span id="pageInfo"></span>
+
+                <button class="btn btn-dark ms-2" id="nextPage">Next</button>
+
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<script>
+
+    let rows = Array.from(document.querySelectorAll("#productTable tr"))
+
+    let currentPage = 1
+
+    let rowsPerPage = 5
+
+
+    function renderTable() {
+
+        let search = document.getElementById("searchInput").value.toLowerCase()
+
+        let category = document.getElementById("categoryFilter").value
+
+        let filtered = rows.filter(r => {
+
+            let text = r.innerText.toLowerCase()
+
+            let cat = r.children[2].innerText
+
+            return text.includes(search) &&
+                (category == "" || cat == category)
+
+        })
+
+
+        let sort = document.getElementById("sortFilter").value
+
+
+        if (sort == "priceLow") {
+            filtered.sort((a, b) => a.children[4].dataset.price - b.children[4].dataset.price)
+        }
+
+        if (sort == "priceHigh") {
+            filtered.sort((a, b) => b.children[4].dataset.price - a.children[4].dataset.price)
+        }
+
+        if (sort == "stockLow") {
+            filtered.sort((a, b) => a.children[5].dataset.stock - b.children[5].dataset.stock)
+        }
+
+        if (sort == "stockHigh") {
+            filtered.sort((a, b) => b.children[5].dataset.stock - a.children[5].dataset.stock)
+        }
+
+
+        let start = (currentPage - 1) * rowsPerPage
+
+        let end = start + rowsPerPage
+
+        let paginated = filtered.slice(start, end)
+
+
+        document.querySelector("#productTable").innerHTML = ""
+
+        paginated.forEach(r => {
+            document.querySelector("#productTable").appendChild(r)
+        })
+
+
+        document.getElementById("pageInfo").innerText =
+            "Page " + currentPage + " / " + Math.ceil(filtered.length / rowsPerPage)
+
+    }
+
+
+    document.getElementById("searchInput").addEventListener("keyup", () => {
+        currentPage = 1
+        renderTable()
+    })
+
+
+    document.getElementById("categoryFilter").addEventListener("change", () => {
+        currentPage = 1
+        renderTable()
+    })
+
+
+    document.getElementById("sortFilter").addEventListener("change", () => {
+        renderTable()
+    })
+
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+        currentPage++
+        renderTable()
+    })
+
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+        if (currentPage > 1) currentPage--
+        renderTable()
+    })
+
+
+    renderTable()
+
+</script>

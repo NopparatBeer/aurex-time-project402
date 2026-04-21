@@ -1,0 +1,174 @@
+@model _66050180NopparatSawatuea.Models.db.Order
+
+@{
+    Layout = "_UserLayout";
+}
+
+<style>
+    body {
+        background: #0c0c0c;
+        color: white;
+    }
+
+    .luxury-title {
+        color: #d4af37;
+    }
+
+    .order-box {
+        background: #111;
+        border: 1px solid #d4af37;
+        border-radius: 10px;
+        padding: 30px;
+    }
+
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .pending {
+        background: #ffc107;
+        color: black;
+    }
+
+    .shipping {
+        background: #0dcaf0;
+        color: black;
+    }
+
+    .delivered {
+        background: #198754;
+    }
+
+    .cancel {
+        background: #dc3545;
+    }
+
+    .total {
+        font-size: 18px;
+        color: #d4af37;
+    }
+</style>
+
+@{
+    decimal subtotal = 0;
+
+    if (Model.OrderItems != null)
+    {
+        foreach (var item in Model.OrderItems)
+        {
+            subtotal += item.Price * item.Quantity;
+        }
+    }
+}
+
+<div class="container mt-5">
+
+    <h2 class="luxury-title mb-4">
+        Order #@Model.OrderId
+    </h2>
+
+    <div class="order-box">
+
+        <div class="row mb-4">
+
+            <div class="col-md-6">
+                <strong>Customer</strong><br>
+                @Model.CustomerName <br>
+                @Model.Phone <br>
+                @Model.Address
+            </div>
+
+            <div class="col-md-6 text-end">
+
+                <strong>Status</strong><br>
+
+                @if (Model.Status == "Pending")
+                {
+                    <span class="status-badge pending">Pending</span>
+                }
+                else if (Model.Status == "Shipping")
+                {
+                    <span class="status-badge shipping">Shipping</span>
+                }
+                else if (Model.Status == "Delivered")
+                {
+                    <span class="status-badge delivered">Delivered</span>
+                }
+                else
+                {
+                    <span class="status-badge cancel">Cancelled</span>
+                }
+
+            </div>
+
+        </div>
+
+
+        <hr>
+
+
+        <h5 class="mb-3">Items</h5>
+
+        @foreach (var item in Model.OrderItems)
+        {
+            <div class="d-flex justify-content-between mb-2">
+
+                <div>
+                    @item.Product.ProductName
+                    <br>
+                    <small>
+                        @item.Quantity x $@item.Price
+                    </small>
+                </div>
+
+                <div>
+                    $@(item.Price* item.Quantity)
+                </div>
+
+            </div>
+        }
+
+
+        <hr>
+
+
+        <div class="summary">
+
+            <div class="d-flex justify-content-between">
+                <span>Products Total</span>
+                <span>$@subtotal</span>
+            </div>
+
+            @if (Model.PromotionDiscount > 0)
+            {
+                <div class="d-flex justify-content-between text-success">
+                    <span>Promotion</span>
+                    <span>- $@Model.PromotionDiscount</span>
+                </div>
+            }
+
+            @if (Model.CouponDiscount > 0)
+            {
+                <div class="d-flex justify-content-between text-success">
+                    <span>Coupon</span>
+                    <span>- $@Model.CouponDiscount</span>
+                </div>
+            }
+
+            <hr>
+
+            <div class="d-flex justify-content-between total">
+                <strong>Total</strong>
+                <strong>$@Model.Total</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+

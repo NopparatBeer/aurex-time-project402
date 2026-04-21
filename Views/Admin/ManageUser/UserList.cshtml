@@ -1,0 +1,314 @@
+@model List<_66050180NopparatSawatuea.Models.db.User>
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "User List";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .user-card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .user-table thead {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .user-table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .role-badge {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 20px;
+    }
+
+    /* action buttons */
+
+    .btn-action {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+    .btn-edit {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .btn-edit:hover {
+        background: #000;
+        color: #ffd700;
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #b02a37;
+        transform: translateY(-2px);
+    }
+
+    /* add button */
+
+    .add-btn {
+        background: #111;
+        color: #d4af37;
+        border-radius: 8px;
+        padding: 6px 16px;
+    }
+
+    .add-btn:hover {
+        background: #000;
+        color: #ffd700;
+    }
+
+    /* search */
+
+    .search-box {
+        max-width: 250px;
+        border-radius: 8px;
+    }
+
+    .filter-box {
+        max-width: 180px;
+        border-radius: 8px;
+    }
+</style>
+
+
+<div class="container-fluid">
+
+    <!-- HEADER -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2 class="page-title mb-1">User Management</h2>
+
+            <p class="text-muted mb-0">
+                Manage system users and permissions
+            </p>
+
+        </div>
+
+        <a href="/Admin/AddUser" class="btn btn-dark add-btn shadow-sm">
+            Add User
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH + FILTER -->
+
+    <div class="card shadow-sm border-0 user-card mb-3">
+
+        <div class="card-body d-flex gap-3">
+
+            <input type="text" id="searchInput" class="form-control search-box" placeholder="Search user...">
+
+            <select id="roleFilter" class="form-select filter-box">
+
+                <option value="">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="staff">Staff</option>
+                <option value="user">User</option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+
+    <div class="card shadow-sm border-0 user-card">
+
+        <div class="card-body p-0">
+
+            <table class="table table-hover mb-0 user-table" id="userTable">
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>First</th>
+                        <th>Last</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Password</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th width="160">Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var u in Model)
+                        {
+
+                            <tr data-role="@u.Role">
+
+                                <td class="fw-semibold">@u.UserId</td>
+                                <td>@u.Name</td>
+                                <td>@u.Surname</td>
+                                <td class="text-muted">@u.Email</td>
+                                <td>@u.Username</td>
+                                <td class="text-muted">••••••••</td>
+                                <td>@u.Address</td>
+                                <td>@u.Phone</td>
+
+                                <td>
+
+                                    @if (u.Role == "admin")
+                                    {
+                                        <span class="badge bg-danger role-badge">
+                                            Admin
+                                        </span>
+                                    }
+                                    else if (u.Role == "staff")
+                                    {
+                                        <span class="badge bg-warning text-dark role-badge">
+                                            Staff
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary role-badge">
+                                            User
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="d-flex gap-2">
+
+                                    <a class="btn-action btn-edit" href="/Admin/EditUser/@u.UserId">
+                                        Edit
+                                    </a>
+
+                                    <button class="btn-action btn-delete" onclick="confirmDelete(@u.UserId)">
+                                        Delete
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        }
+                    }
+                    else
+                    {
+
+                        <tr>
+
+                            <td colspan="10" class="text-center text-muted py-4">
+                                No users found
+                            </td>
+
+                        </tr>
+
+                    }
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr>
+
+                        <th colspan="10" class="text-center">
+
+                            Total
+                            <span id="userCount">
+                                @(Model?.Count ?? 0)
+                            </span>
+                            Users
+
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const searchInput = document.getElementById("searchInput");
+    const roleFilter = document.getElementById("roleFilter");
+    const rows = document.querySelectorAll("#userTable tbody tr");
+
+    function filterUsers() {
+
+        const search = searchInput.value.toLowerCase();
+        const role = roleFilter.value;
+
+        let count = 0;
+
+        rows.forEach(row => {
+
+            const text = row.innerText.toLowerCase();
+            const userRole = row.dataset.role;
+
+            let show = true;
+
+            if (search && !text.includes(search)) {
+                show = false;
+            }
+
+            if (role && role !== userRole) {
+                show = false;
+            }
+
+            row.style.display = show ? "" : "none";
+
+            if (show) count++;
+
+        });
+
+        document.getElementById("userCount").innerText = count;
+
+    }
+
+    searchInput.addEventListener("keyup", filterUsers);
+    roleFilter.addEventListener("change", filterUsers);
+
+
+    function confirmDelete(id) {
+
+        if (confirm("Are you sure you want to delete this user?")) {
+
+            window.location.href = "/Admin/DeleteUser/" + id;
+
+        }
+
+    }
+
+</script>

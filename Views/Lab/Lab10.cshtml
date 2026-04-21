@@ -1,0 +1,59 @@
+@model _66050180NopparatSawatuea.Models.db.User
+
+<h2>Edit User</h2>
+
+<form asp-action="Lab10" asp-controller="Account" method="post">
+
+    <input type="hidden" asp-for="UserId"/>
+
+    <div>
+        Name
+        <input type="text" class="form-control" asp-for="Name"/>
+    </div>
+    <br/>
+
+    <div>
+        Surname
+        <input type="text" class="form-control" asp-for="Surname"/>
+    </div>
+    <br/>
+
+    <div>
+        Username
+        <input type="text" class="form-control" asp-for="Username"/>
+    </div>
+    <br/>
+
+    <div>
+        Password
+        <input type="text" class="form-control" asp-for="Pass"/>
+    </div>
+    <br/>
+
+    <div>
+        Email
+        <input type="email" class="form-control" asp-for="Email"/>
+    </div>
+    <br/>
+
+    <div>
+        Role
+        <input type="text" class="form-control" asp-for="Role"/>
+    </div>
+    <br/>
+
+    <div>
+        Address
+        <input type="text" class="form-control" asp-for="Address"/>
+    </div>
+    <br/>
+
+    <div>
+        Birthdate
+        <input type="date" class="form-control" asp-for="Birthdate"/>
+    </div>
+    <br/>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+
+</form>

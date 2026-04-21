@@ -1,0 +1,227 @@
+@model _66050180NopparatSawatuea.Models.db.User
+@{
+    Layout = "_UserLayout";
+}
+
+<style>
+    body {
+        background: #0b0b0b;
+        color: white;
+    }
+
+    /* CARD */
+
+    .profile-card {
+        max-width: 850px;
+        margin: auto;
+        background: #111;
+        border: 1px solid #222;
+        border-radius: 10px;
+        padding: 40px;
+    }
+
+    /* TITLE */
+
+    .profile-title {
+        font-family: 'Playfair Display', serif;
+        color: #d4af37;
+        margin-bottom: 30px;
+        letter-spacing: 1px;
+    }
+
+    /* AVATAR */
+
+    .avatar-box {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .avatar-img {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #d4af37;
+    }
+
+    .avatar-upload {
+        margin-top: 10px;
+        font-size: 13px;
+    }
+
+    /* INPUT */
+
+    .profile-input {
+        background: #0f0f0f;
+        border: 1px solid #333;
+        color: white;
+    }
+
+    .profile-input:focus {
+        border-color: #d4af37;
+        box-shadow: none;
+        background: #0f0f0f;
+        color: white;
+    }
+
+    /* BUTTONS */
+
+    .save-btn {
+        background: #d4af37;
+        border: none;
+        padding: 10px 26px;
+        font-weight: 600;
+    }
+
+    .save-btn:hover {
+        background: #caa22f;
+    }
+
+    .back-btn {
+        border: 1px solid #d4af37;
+        color: #d4af37;
+        padding: 10px 26px;
+    }
+
+    .back-btn:hover {
+        background: #d4af37;
+        color: black;
+    }
+
+    /* PASSWORD BOX */
+
+    .password-box {
+        background: #0d0d0d;
+        padding: 20px;
+        border: 1px solid #222;
+        border-radius: 6px;
+        margin-top: 30px;
+    }
+</style>
+
+
+<div class="profile-card">
+
+    <h2 class="profile-title">My Profile</h2>
+
+    <form method="post" action="/Profile/Update" enctype="multipart/form-data">
+
+        <input type="hidden" name="UserId" value="@Model.UserId" />
+
+        <!-- AVATAR -->
+
+        <div class="avatar-box">
+
+            <img id="avatarPreview"
+                 src="@(string.IsNullOrEmpty(Model.Avatar) ? "/images/avatar/default.png" : Model.Avatar)"
+                 class="avatar-img">
+
+            <div class="avatar-upload">
+
+                <input type="file" name="avatarFile" onchange="previewAvatar(event)">
+
+            </div>
+
+        </div>
+
+
+        <div class="row">
+
+            <div class="col-md-6">
+                <label>First Name</label>
+                <input class="form-control profile-input" name="Name" value="@Model.Name">
+            </div>
+
+            <div class="col-md-6">
+                <label>Last Name</label>
+                <input class="form-control profile-input" name="Surname" value="@Model.Surname">
+            </div>
+
+        </div>
+
+
+        <div class="mt-3">
+            <label>Email</label>
+            <input class="form-control profile-input" name="Email" value="@Model.Email">
+        </div>
+
+        <div class="mt-3">
+            <label>Phone</label>
+            <input class="form-control profile-input" name="Phone" value="@Model.Phone">
+        </div>
+
+        <div class="mt-3">
+            <label>Birthdate</label>
+            <input type="date" class="form-control profile-input" name="Birthdate"
+                   value="@Model.Birthdate?.ToString("yyyy-MM-dd")">
+        </div>
+
+        <div class="mt-3">
+            <label>Address</label>
+            <textarea class="form-control profile-input" name="Address" rows="3">@Model.Address</textarea>
+        </div>
+
+
+        <!-- CHANGE PASSWORD -->
+
+        <div class="password-box">
+
+            <h6 style="color:#d4af37;">Change Password</h6>
+
+            <div class="mt-2">
+
+                <label>Current Password</label>
+
+                <input type="password" class="form-control profile-input" name="CurrentPassword">
+
+            </div>
+
+            <div class="mt-2">
+
+                <label>New Password</label>
+
+                <input type="password" class="form-control profile-input" name="NewPassword">
+
+            </div>
+
+        </div>
+
+
+        <div class="mt-4 d-flex gap-3">
+
+            <a href="/" class="btn back-btn">
+
+                <i class="fa fa-arrow-left"></i> Back
+
+            </a>
+
+            <button class="btn save-btn">
+
+                Save Changes
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+    function previewAvatar(event) {
+
+        var reader = new FileReader();
+
+        reader.onload = function () {
+
+            document.getElementById('avatarPreview').src = reader.result;
+
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+
+    }
+
+</script>

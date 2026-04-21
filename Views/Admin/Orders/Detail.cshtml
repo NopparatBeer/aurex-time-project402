@@ -1,0 +1,297 @@
+@model _66050180NopparatSawatuea.Models.db.Order
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "Order Detail";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+    }
+
+    .card-header {
+        background: #111;
+        color: #d4af37;
+        font-weight: 600;
+    }
+
+    .table thead {
+        background: #111;
+        color: #d4af37;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    /* status */
+
+    .badge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .status-pending {
+        background: #ffc107;
+        color: black;
+    }
+
+    .status-paid {
+        background: #198754;
+        color: white;
+    }
+
+    .status-shipped {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .status-cancelled {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* buttons */
+
+    .btn-action {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-status {
+        background: #111;
+        color: #d4af37;
+        border: 1px solid #d4af37;
+    }
+
+    .btn-status:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-back {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-back:hover {
+        background: #555;
+    }
+</style>
+
+
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2 class="page-title">Order #@Model.OrderId</h2>
+
+        <a href="/Admin/Orders" class="btn-action btn-back">
+            Back
+        </a>
+
+    </div>
+
+
+
+    <div class="row">
+
+        <!-- ORDER SUMMARY -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm mb-3">
+
+                <div class="card-header">
+                    Order Summary
+                </div>
+
+                <div class="card-body">
+
+                    <p><b>Order ID:</b> #@Model.OrderId</p>
+
+                    <p><b>Date:</b> @Model.CreatedAt</p>
+
+                    <p>
+                        <b>Status:</b>
+
+                        @if (Model.Status == "Pending")
+                        {
+                            <span class="badge-status status-pending">Pending</span>
+                        }
+                        else if (Model.Status == "Paid")
+                        {
+                            <span class="badge-status status-paid">Paid</span>
+                        }
+                        else if (Model.Status == "Shipped")
+                        {
+                            <span class="badge-status status-shipped">Shipped</span>
+                        }
+                        else
+                        {
+                            <span class="badge-status status-cancelled">@Model.Status</span>
+                        }
+
+                    </p>
+
+                    <p><b>Total:</b> ฿@Model.Total</p>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- CUSTOMER INFO -->
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    Customer Info
+                </div>
+
+                <div class="card-body">
+
+                    <p><b>Name:</b> @Model.CustomerName</p>
+
+                    <p><b>Phone:</b> @Model.Phone</p>
+                    
+                    <p><b>Address:</b> @Model.Address</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ORDER ITEMS -->
+
+        <div class="col-md-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    Order Items
+                </div>
+
+                <div class="card-body">
+
+                    <table class="table table-hover">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.OrderItems)
+                            {
+
+                                <tr>
+
+                                    <td>
+                                        <b>@item.Product.ProductName</b>
+                                    </td>
+
+                                    <td>
+                                        ฿@item.Price
+                                    </td>
+
+                                    <td>
+                                        @item.Quantity
+                                    </td>
+
+                                    <td>
+                                        ฿@(item.Price* item.Quantity)
+                                    </td>
+
+                                </tr>
+
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- CHANGE STATUS -->
+
+            <div class="card shadow-sm mt-3">
+
+                <div class="card-header">
+                    Change Order Status
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex gap-2">
+
+                        <a href="/Admin/ChangeOrderStatus/@Model.OrderId?status=Pending" class="btn-action btn-status">
+
+                            Pending
+
+                        </a>
+
+                        <a href="/Admin/ChangeOrderStatus/@Model.OrderId?status=Paid" class="btn-action btn-status">
+
+                            Paid
+
+                        </a>
+
+                        <a href="/Admin/ChangeOrderStatus/@Model.OrderId?status=Shipped" class="btn-action btn-status">
+
+                            Shipped
+
+                        </a>
+
+                        <a href="/Admin/ChangeOrderStatus/@Model.OrderId?status=Cancelled"
+                               class="btn-action btn-status">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>

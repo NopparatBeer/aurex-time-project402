@@ -1,0 +1,121 @@
+@model _66050180NopparatSawatuea.Models.db.Product
+
+@{
+    Layout = "_UserLayout";
+}
+
+<style>
+    body {
+        background: #0b0b0b;
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .detail-container {
+        margin-top: 80px;
+    }
+
+    .detail-img-box {
+        width: 100%;
+        height: 420px;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 12px;
+        border: 1px solid #222;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+    }
+
+    .detail-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .4s ease;
+    }
+
+    .detail-img-box:hover img {
+        transform: scale(1.08);
+    }
+
+    .product-title {
+        font-family: 'Playfair Display', serif;
+        color: #d4af37;
+        font-size: 36px;
+    }
+
+    .product-brand {
+        color: #bbb;
+        margin-top: 10px;
+    }
+
+    .product-price {
+        font-size: 28px;
+        color: #d4af37;
+        margin-top: 20px;
+        font-weight: 600;
+    }
+
+    .product-desc {
+        margin-top: 20px;
+        color: #ddd;
+        line-height: 1.7;
+    }
+
+    .btn-gold {
+        border: 1px solid #d4af37;
+        color: #d4af37;
+        margin-top: 25px;
+        transition: .3s;
+    }
+
+    .btn-gold:hover {
+        background: #d4af37;
+        color: black;
+    }
+</style>
+
+
+<div class="container detail-container">
+
+    <div class="row g-5">
+
+        <div class="col-lg-6">
+
+            <div class="detail-img-box">
+
+                <img src="/images/products/@Model.Image">
+
+            </div>
+
+        </div>
+
+
+        <div class="col-lg-6">
+
+            <h1 class="product-title">@Model.ProductName</h1>
+
+            <div class="product-brand">
+                Brand: @Model.Brand
+            </div>
+
+            <div class="product-price">
+                @Model.Price ฿
+            </div>
+
+            <div class="product-desc">
+                @(Model.Description ?? "Luxury watch crafted with premium materials and timeless design.")
+            </div>
+
+            <a asp-controller="Cart" asp-action="Add" asp-route-id="@Model.ProductId" class="btn btn-gold w-50">
+
+                Add to Cart
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

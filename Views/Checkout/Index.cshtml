@@ -1,0 +1,219 @@
+@model List<_66050180NopparatSawatuea.Models.db.Cart>
+
+@{
+    Layout = "_UserLayout";
+    var user = ViewBag.User;
+}
+
+<style>
+    body {
+        background: #0b0b0b;
+        color: white;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .checkout-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 36px;
+        color: #d4af37;
+        margin-bottom: 40px;
+        letter-spacing: 2px;
+    }
+
+    .checkout-box {
+        background: #111;
+        border-radius: 6px;
+        padding: 25px;
+        border: 1px solid #222;
+    }
+
+    .checkout-label {
+        color: #d4af37;
+        margin-bottom: 5px;
+    }
+
+    .checkout-input {
+        background: #0f0f0f;
+        border: 1px solid #333;
+        color: white;
+    }
+
+    .checkout-input:focus {
+        background: #0f0f0f;
+        color: white;
+        border-color: #d4af37;
+    }
+
+    .cart-summary {
+        background: #111;
+        padding: 25px;
+        border-radius: 6px;
+        border: 1px solid #222;
+    }
+
+    .summary-title {
+        font-family: 'Playfair Display', serif;
+        color: #d4af37;
+    }
+
+    .checkout-btn {
+        background: #d4af37;
+        border: none;
+        color: black;
+        font-weight: 600;
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+    }
+
+    .promo-input {
+        background: #0f0f0f;
+        border: 1px solid #333;
+        color: white;
+    }
+</style>
+
+<div class="container mt-5">
+
+    <h2 class="checkout-title">Checkout</h2>
+
+    <div class="row">
+
+        <!-- LEFT : SHIPPING -->
+
+        <div class="col-lg-7">
+
+            <div class="checkout-box">
+
+                <h5 class="summary-title mb-3">Shipping Information</h5>
+
+                <form method="post" action="/Checkout/PlaceOrder">
+
+                    <div class="mb-3">
+
+                        <label class="checkout-label">Name</label>
+
+                        <input name="name" class="form-control checkout-input" value="@user.Name @user.Surname">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="checkout-label">Phone</label>
+
+                        <input name="phone" class="form-control checkout-input" value="@user.Phone">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="checkout-label">Address</label>
+
+                        <textarea name="address" class="form-control checkout-input" rows="3">@user.Address</textarea>
+
+                    </div>
+
+                    <button class="checkout-btn">
+                        Place Order
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT : SUMMARY -->
+
+        <div class="col-lg-5">
+
+            <div class="cart-summary">
+
+                <h5 class="summary-title mb-3">Order Summary</h5>
+
+                @foreach (var item in Model)
+                {
+
+                    var total = item.Product.Price * item.Quantity;
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <div>
+                            @item.Product.ProductName
+                            <br>
+                            <small>@item.Quantity x $@item.Product.Price</small>
+                        </div>
+
+                        <div>$@total</div>
+
+                    </div>
+
+                }
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+
+                    <span>Products Total</span>
+                    <span>$@ViewBag.Subtotal</span>
+
+                </div>
+
+
+                @if (ViewBag.PromotionDiscount > 0)
+                {
+                    <div class="d-flex justify-content-between text-success">
+
+                        <span>
+                            Promotion (@ViewBag.PromotionName)
+                        </span>
+
+                        <span>
+                            - $@ViewBag.PromotionDiscount
+                        </span>
+
+                    </div>
+                }
+
+
+                @if (ViewBag.CouponDiscount > 0)
+                {
+                    <div class="d-flex justify-content-between text-success">
+
+                        <span>
+                            Coupon (@ViewBag.CouponCode)
+                        </span>
+
+                        <span>
+                            - $@ViewBag.CouponDiscount
+                        </span>
+
+                    </div>
+                }
+
+                <hr>
+
+                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    <strong style="font-size:18px;">Total</strong>
+
+                    <strong style="color:#d4af37;font-size:20px">
+                        $@ViewBag.Total
+                    </strong>
+
+                </div>
+
+                @if ((ViewBag.PromotionDiscount + ViewBag.CouponDiscount) > 0)
+                {
+                    <div style="color:#d4af37;font-size:13px;margin-top:6px;">
+                        You saved $@(ViewBag.PromotionDiscount + ViewBag.CouponDiscount)
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

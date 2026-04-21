@@ -1,0 +1,34 @@
+@model List<_66050180NopparatSawatuea.Models.db.Product>
+
+@{
+    Layout = "_UserLayout";
+}
+
+<h2>Search Result</h2>
+
+<div class="row">
+
+    @foreach (var p in Model)
+    {
+
+        <div class="col-md-3 mb-4">
+
+            <div class="card">
+
+                <img src="/images/products/@p.Image" class="card-img-top">
+
+                <div class="card-body">
+
+                    <h6>@p.ProductName</h6>
+
+                    <p>@p.Price ฿</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    }
+
+</div>

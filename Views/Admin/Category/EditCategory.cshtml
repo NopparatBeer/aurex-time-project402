@@ -1,0 +1,149 @@
+@model _66050180NopparatSawatuea.Models.db.Category
+
+@{
+    Layout = "_Testlayout";
+    ViewData["Title"] = "Edit Category";
+}
+
+<style>
+    .page-title {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .card-form {
+        border-radius: 12px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .form-control:focus {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 .15rem rgba(212, 175, 55, .25);
+    }
+
+    .btn-save {
+        background: #111;
+        color: #d4af37;
+        border-radius: 8px;
+        padding: 6px 18px;
+        border: 1px solid #d4af37;
+    }
+
+    .btn-save:hover {
+        background: #d4af37;
+        color: #111;
+    }
+
+    .btn-back {
+        background: #2f343a;
+        color: white;
+        border-radius: 8px;
+        padding: 6px 18px;
+        text-decoration: none;
+    }
+
+    .btn-back:hover {
+        background: #495057;
+    }
+
+    .preview-box {
+        border: 2px dashed #ddd;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .preview-box img {
+        max-width: 200px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <h2 class="page-title mb-4">Edit Category</h2>
+
+    <div class="card shadow-sm border-0 card-form">
+
+        <div class="card-body">
+
+            <form method="post" enctype="multipart/form-data">
+
+                <input type="hidden" name="CategoryId" value="@Model.CategoryId">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        <label>Category Name</label>
+                        <input name="CategoryName" value="@Model.CategoryName" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label>Status</label>
+                        <select name="Status" class="form-control">
+                            <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                            <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label>Description</label>
+                        <textarea name="Description" class="form-control">@Model.Description</textarea>
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+
+                        <label>Category Image</label>
+
+                        <div class="preview-box">
+
+                            <img id="previewImg" src="/images/categories/@Model.ImageUrl"
+                                 onerror="this.src='https://via.placeholder.com/200'">
+
+                            <br><br>
+
+                            <input type="file" name="ImageFile" class="form-control" onchange="previewImage(event)">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+
+                    <button class="btn-save">
+                        Update
+                    </button>
+
+                    <a href="/Admin/CategoryList" class="btn-back">
+                        Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+    function previewImage(event) {
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            document.getElementById("previewImg").src = reader.result;
+        }
+
+        reader.readAsDataURL(event.target.files[0]);
+
+    }
+
+</script>
